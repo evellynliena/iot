@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentio, dashboard emosi suara</title>
+<style>
+:root {
+  --bg: #edf0f4;
+  --kertas: #f8f9fb;
+  --teks: #12151b;
+  --redup: #586071;
+  --garis: #d3d9e3;
+  --aktif: #12905a;
+
+  --marah: #e03a2c;   --marah-t: #b3261b;   --marah-p: #ffffff;
+  --senang: #eeaa00;  --senang-t: #7d5200;  --senang-p: #1d1400;
+  --netral: #8b95a7;  --netral-t: #4a5568;  --netral-p: #0d1118;
+  --sedih: #2f68e8;   --sedih-t: #1c47b8;   --sedih-p: #ffffff;
+
+  --aura-opasitas: 0.30;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0f14;
+    --kertas: #141922;
+    --teks: #eef1f6;
+    --redup: #98a2b5;
+    --garis: #242b38;
+    --aktif: #3ddc97;
+
+    --marah: #ff6a5a;   --marah-t: #ff8a7c;   --marah-p: #1a0603;
+    --senang: #ffc233;  --senang-t: #ffcf5c;  --senang-p: #1d1400;
+    --netral: #9aa5b8;  --netral-t: #b5bfd0;  --netral-p: #0d1118;
+    --sedih: #6f9bff;   --sedih-t: #93b4ff;   --sedih-p: #06142e;
+
+    --aura-opasitas: 0.24;
+  }
+}
+
+.e-marah  { --w: var(--marah);  --wt: var(--marah-t);  --pada: var(--marah-p); }
+.e-senang { --w: var(--senang); --wt: var(--senang-t); --pada: var(--senang-p); }
+.e-netral { --w: var(--netral); --wt: var(--netral-t); --pada: var(--netral-p); }
+.e-sedih  { --w: var(--sedih);  --wt: var(--sedih-t);  --pada: var(--sedih-p); }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--teks);
+  font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.tampil, .merek, .kata, .angka {
+  font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  font-stretch: condensed;
+}
+
+.bungkus {
+  position: relative;
+  z-index: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.merek {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.9rem;
+  color: var(--redup);
+}
+.titik {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--netral);
+  flex: none;
+}
+.status.aktif .titik { background: var(--aktif); box-shadow: 0 0 0 4px color-mix(in srgb, var(--aktif) 22%, transparent); }
+
+.aura {
+  position: absolute;
+  z-index: 0;
+  top: -140px;
+  right: -140px;
+  width: min(78vw, 640px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--w);
+  filter: blur(84px);
+  opacity: var(--aura-opasitas);
+  pointer-events: none;
+  transition: background-color 1s ease;
+}
+.aura.denyut { animation: denyut 1.4s ease-out; }
+@keyframes denyut {
+  0%   { transform: scale(0.9);  opacity: 0.12; }
+  40%  { transform: scale(1.08); opacity: 0.46; }
+  100% { transform: scale(1);    opacity: var(--aura-opasitas); }
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 44px 0 36px;
+}
+.hero-wajah {
+  width: clamp(120px, 24vw, 250px);
+  color: var(--w);
+  transition: color 0.8s ease;
+}
+.hero-wajah svg { width: 100%; height: auto; display: block; }
+.sapaan { margin: 0 0 4px; color: var(--redup); }
+.kata {
+  margin: 0;
+  font-size: clamp(3.6rem, 15vw, 9.5rem);
+  line-height: 0.92;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--wt);
+  overflow-wrap: anywhere;
+  transition: color 0.8s ease;
+}
+.kata.baru { animation: muncul 0.45s ease-out; }
+@keyframes muncul {
+  from { opacity: 0.2; transform: translateY(10px); }
+  to   { opacity: 1;   transform: none; }
+}
+.yakin {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 18px;
+}
+.angka {
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.satuan { color: var(--redup); font-size: 1.05rem; }
+
+.rincian {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 22px 0 0;
+}
+.rincian div { min-width: 90px; }
+.rincian dt { font-size: 0.82rem; color: var(--redup); }
+.rincian dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.bagian {
+  padding: 28px 0 8px;
+  border-top: 1px solid var(--garis);
+}
+.bagian h2 {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+.bagian .catatan { margin: -8px 0 14px; color: var(--redup); font-size: 0.9rem; }
+
+.spektrum {
+  display: flex;
+  gap: 3px;
+  height: 58px;
+}
+.seg {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  min-width: 6px;
+  border-radius: 9px;
+  background: var(--w);
+  color: var(--pada);
+  font-weight: 650;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: flex-grow 0.6s ease;
+}
+.seg.kosong { background: var(--garis); color: var(--redup); font-weight: 500; }
+
+.legenda {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 16px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+@media (max-width: 640px) { .legenda { grid-template-columns: repeat(2, 1fr); } }
+.legenda li { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.legenda .sw { width: 12px; height: 12px; border-radius: 4px; background: var(--w); flex: none; }
+.legenda .nilai { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--redup); }
+.legenda li.puncak .nilai { color: var(--teks); font-weight: 650; }
+
+.kolom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 104px;
+  padding-bottom: 2px;
+}
+.kol {
+  flex: 1;
+  max-width: 26px;
+  min-width: 4px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--w);
+}
+.kol.terbaru { outline: 2px solid var(--teks); outline-offset: 2px; }
+.sumbu {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--redup);
+}
+
+.daftar { margin: 22px 0 0; padding: 0; list-style: none; }
+.daftar li {
+  display: grid;
+  grid-template-columns: 84px 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--garis);
+  font-variant-numeric: tabular-nums;
+}
+.daftar .jam { color: var(--redup); }
+.daftar .emo { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--wt); }
+.daftar .emo svg { width: 26px; height: 26px; color: var(--w); flex: none; }
+.daftar .skor { text-align: right; }
+.daftar .level { text-align: right; color: var(--redup); min-width: 64px; }
+@media (max-width: 520px) {
+  .daftar li { grid-template-columns: 70px 1fr auto; }
+  .daftar .level { display: none; }
+}
+.daftar li.kosong-teks { display: block; color: var(--redup); }
+.kolom:empty { height: 0; }
+.kolom:empty + .sumbu { display: none; }
+
+.tahan-wadah { margin-top: 26px; max-width: 420px; }
+.tahan {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 68px;
+  padding: 0 20px;
+  border: 2px solid var(--teks);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--teks);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 650;
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.tahan:focus-visible { outline: 3px solid var(--w); outline-offset: 3px; }
+.tahan-bar {
+  position: absolute;
+  inset: 0;
+  background: var(--w);
+  opacity: 0.45;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.2s ease;
+}
+.tahan.menahan { background: var(--teks); color: var(--bg); }
+.tahan.menahan .tahan-bar { transform: scaleX(1); transition: transform 3s linear; }
+.tahan-teks { position: relative; }
+.tahan-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 0.88rem;
+  color: var(--redup);
+}
+.tahan-info .titik-kecil { width: 8px; height: 8px; border-radius: 50%; background: var(--netral); flex: none; }
+.tahan-info.terhubung .titik-kecil { background: var(--aktif); }
+
+footer {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--garis);
+  color: var(--redup);
+  font-size: 0.88rem;
+  max-width: 62ch;
+}
+
+@media (max-width: 640px) {
+  .hero { grid-template-columns: 1fr; padding-top: 28px; }
+  .hero-wajah { order: -1; width: 104px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura.denyut, .kata.baru { animation: none; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body class="e-netral" id="badan">
+
+<div class="bungkus">
+  <header>
+    <div class="merek">Sentio</div>
+    <div class="status" id="status"><i class="titik"></i><span id="teksStatus">Menghubungi server</span></div>
+  </header>
+
+  <section class="hero" id="hero" aria-live="polite">
+    <div class="aura" id="aura"></div>
+    <div class="hero-teks">
+      <p class="sapaan" id="sapaan">Emosi dalam suara terakhir</p>
+      <h1 class="kata" id="kata">hening</h1>
+      <div class="yakin"><span class="angka" id="angka">--</span><span class="satuan">% yakin</span></div>
+      <dl class="rincian" id="rincian"></dl>
+      <div class="tahan-wadah">
+        <button class="tahan" id="tahan" type="button" aria-pressed="false" aria-describedby="infoAlat">
+          <span class="tahan-bar"></span>
+          <span class="tahan-teks" id="tahanTeks">Tahan untuk bicara</span>
+        </button>
+        <p class="tahan-info" id="infoAlat"><span class="titik-kecil"></span><span id="teksAlat">Memeriksa alat</span></p>
+      </div>
+    </div>
+    <div class="hero-wajah" id="wajah"></div>
+  </section>
+
+  <section class="bagian">
+    <h2>Pembagian probabilitas</h2>
+    <div class="spektrum" id="spektrum"></div>
+    <ul class="legenda" id="legenda"></ul>
+  </section>
+
+  <section class="bagian" style="margin-top: 28px;">
+    <h2>Keyakinan tiap rekaman</h2>
+    <p class="catatan">Tinggi batang menunjukkan persentase yakin, warnanya emosi yang terdeteksi.</p>
+    <div class="kolom" id="kolom"></div>
+    <div class="sumbu"><span>lebih lama</span><span>terbaru</span></div>
+    <ul class="daftar" id="daftar"></ul>
+  </section>
+
+  <section class="bagian" style="margin-top: 28px;">
+    <h2>Sebaran emosi</h2>
+    <p class="catatan" id="catatanSebaran">Dari rekaman yang tersimpan di server.</p>
+    <div class="spektrum" id="spektrumSebaran"></div>
+    <ul class="legenda" id="legendaSebaran"></ul>
+  </section>
+
+  <footer>
+    Hasil berupa perkiraan dari model CNN dan bisa meleset, terutama di ruangan berisik.
+    Halaman diperbarui otomatis setiap 1,5 detik.
+  </footer>
+</div>
+
+<script>
+const URUTAN = ["marah", "senang", "netral", "sedih"];
+let kunciTerakhir = null;
+let sedangTahan = false;
+let menungguHasil = false;
+let batasMenunggu = 0;
+let alatTerakhir = null;
+
+const tombol = document.getElementById("tahan");
+const tahanTeks = document.getElementById("tahanTeks");
+const infoAlat = document.getElementById("infoAlat");
+const teksAlat = document.getElementById("teksAlat");
+
+function kirimPerintah(jalur) {
+  fetch(jalur, { method: "POST", keepalive: true }).catch(function () {});
+}
+
+function perbaruiTombol(alat) {
+  const terhubung = !!(alat && alat.terhubung);
+  const merekam = !!(alat && alat.merekam);
+  if (menungguHasil && Date.now() > batasMenunggu) menungguHasil = false;
+
+  tombol.classList.toggle("menahan", sedangTahan);
+  tombol.setAttribute("aria-pressed", sedangTahan ? "true" : "false");
+
+  let teks = "Tahan untuk bicara";
+  if (sedangTahan) {
+    teks = merekam ? "Merekam, bicara sekarang" : "Menunggu alat mulai merekam";
+  } else if (menungguHasil) {
+    teks = "Memproses suara";
+  } else if (merekam) {
+    teks = "Alat sedang merekam";
+  }
+  tahanTeks.textContent = teks;
+
+  infoAlat.className = "tahan-info" + (terhubung ? " terhubung" : "");
+  teksAlat.textContent = terhubung ? "Alat terhubung" : "Alat tidak terdeteksi, cek ESP32 dan IP server";
+}
+
+function mulaiTahan() {
+  if (sedangTahan) return;
+  sedangTahan = true;
+  menungguHasil = false;
+  kirimPerintah("/rekam/mulai");
+  perbaruiTombol(alatTerakhir);
+}
+
+function selesaiTahan() {
+  if (!sedangTahan) return;
+  sedangTahan = false;
+  kirimPerintah("/rekam/selesai");
+  menungguHasil = !!(alatTerakhir && alatTerakhir.terhubung);
+  batasMenunggu = Date.now() + 15000;
+  perbaruiTombol(alatTerakhir);
+}
+
+tombol.addEventListener("pointerdown", function (e) {
+  e.preventDefault();
+  try { tombol.setPointerCapture(e.pointerId); } catch (x) {}
+  mulaiTahan();
+});
+["pointerup", "pointercancel", "lostpointercapture"].forEach(function (nama) {
+  tombol.addEventListener(nama, selesaiTahan);
+});
+tombol.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+tombol.addEventListener("keydown", function (e) {
+  if ((e.code === "Space" || e.code === "Enter") && !e.repeat) {
+    e.preventDefault();
+    mulaiTahan();
+  }
+});
+tombol.addEventListener("keyup", function (e) {
+  if (e.code === "Space" || e.code === "Enter") {
+    e.preventDefault();
+    selesaiTahan();
+  }
+});
+tombol.addEventListener("blur", selesaiTahan);
+window.addEventListener("blur", selesaiTahan);
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) selesaiTahan();
+});
+
+function buat(tag, kelas, teks) {
+  const e = document.createElement(tag);
+  if (kelas) e.className = kelas;
+  if (teks !== undefined) e.textContent = teks;
+  return e;
+}
+
+function wajah(emosi, ukuran) {
+  const mata = '<circle cx="23" cy="29" r="2.8" fill="currentColor" stroke="none"/>' +
+               '<circle cx="41" cy="29" r="2.8" fill="currentColor" stroke="none"/>';
+  const fitur = {
+    senang: '<path d="M20 40Q32 52 44 40"/>',
+    sedih:  '<path d="M22 47Q32 38 42 47"/><path d="M17 23L26 20M47 23L38 20"/>',
+    marah:  '<path d="M22 47Q32 41 42 47"/><path d="M17 20L27 25M47 20L37 25"/>',
+    netral: '<path d="M23 43H41"/>'
+  };
+  return '<svg viewBox="0 0 64 64" width="' + ukuran + '" height="' + ukuran + '" fill="none" ' +
+         'stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+         '<circle cx="32" cy="32" r="28"/>' + mata + (fitur[emosi] || fitur.netral) + '</svg>';
+}
+
+function umurTeks(detik) {
+  if (detik < 5) return "baru saja";
+  if (detik < 60) return Math.round(detik) + " detik lalu";
+  if (detik < 3600) return Math.round(detik / 60) + " menit lalu";
+  return Math.round(detik / 3600) + " jam lalu";
+}
+
+function gambarSpektrum(wadah, legenda, nilai, format, labelSegmen) {
+  wadah.replaceChildren();
+  legenda.replaceChildren();
+
+  let total = 0;
+  URUTAN.forEach(function (l) { total += nilai[l] || 0; });
+
+  let terbesar = null;
+  URUTAN.forEach(function (l) {
+    if ((nilai[l] || 0) > 0 && (terbesar === null || nilai[l] > nilai[terbesar])) terbesar = l;
+  });
+
+  if (total === 0) {
+    const kosong = buat("div", "seg kosong", "Belum ada data");
+    kosong.style.flexGrow = "1";
+    wadah.appendChild(kosong);
+  } else {
+    URUTAN.forEach(function (l) {
+      const v = nilai[l] || 0;
+      if (v <= 0) return;
+      const persen = (v / total) * 100;
+      const seg = buat("div", "seg e-" + l);
+      seg.style.flexGrow = String(v);
+      seg.style.flexBasis = "0";
+      seg.title = l + " " + format(v, persen);
+      if (persen >= 16) seg.textContent = l + " " + labelSegmen(v, persen);
+      wadah.appendChild(seg);
+    });
+  }
+
+  URUTAN.forEach(function (l) {
+    const v = nilai[l] || 0;
+    const persen = total ? (v / total) * 100 : 0;
+    const li = buat("li", "e-" + l + (l === terbesar ? " puncak" : ""));
+    li.appendChild(buat("span", "sw"));
+    li.appendChild(buat("span", "", l));
+    li.appendChild(buat("span", "nilai", format(v, persen)));
+    legenda.appendChild(li);
+  });
+}
+
+function aturEmosi(emosi) {
+  document.getElementById("badan").className = "e-" + emosi;
+}
+
+function denyut() {
+  const aura = document.getElementById("aura");
+  const kata = document.getElementById("kata");
+  aura.classList.remove("denyut");
+  kata.classList.remove("baru");
+  void aura.offsetWidth;
+  aura.classList.add("denyut");
+  kata.classList.add("baru");
+}
+
+function render(d) {
+  alatTerakhir = d.alat || null;
+  perbaruiTombol(alatTerakhir);
+
+  const t = d.terakhir;
+  const status = document.getElementById("status");
+  const teksStatus = document.getElementById("teksStatus");
+
+  if (!t) {
+    status.className = "status";
+    teksStatus.textContent = "Server aktif, menunggu rekaman pertama";
+    aturEmosi("netral");
+    document.getElementById("kata").textContent = "hening";
+    document.getElementById("sapaan").textContent = "Tahan tombol di bawah lalu bicara, atau tahan tombol BOOT di ESP32";
+    document.getElementById("angka").textContent = "--";
+    document.getElementById("wajah").innerHTML = wajah("netral", 250);
+    document.getElementById("rincian").replaceChildren();
+    gambarSpektrum(document.getElementById("spektrum"), document.getElementById("legenda"), {}, function () { return "0%"; }, function () { return ""; });
+    gambarSpektrum(document.getElementById("spektrumSebaran"), document.getElementById("legendaSebaran"), {}, function () { return "0"; }, function () { return ""; });
+    document.getElementById("kolom").replaceChildren();
+    const daftarKosong = document.getElementById("daftar");
+    daftarKosong.replaceChildren();
+    daftarKosong.appendChild(buat("li", "kosong-teks", "Belum ada rekaman."));
+    return;
+  }
+
+  status.className = t.umur_detik < 30 ? "status aktif" : "status";
+  teksStatus.textContent = "Rekaman terakhir " + umurTeks(t.umur_detik);
+
+  const kunci = t.waktu + "|" + t.skor;
+  const adaBaru = kunci !== kunciTerakhir;
+  if (kunciTerakhir !== null && adaBaru) denyut();
+  if (adaBaru) {
+    menungguHasil = false;
+    perbaruiTombol(alatTerakhir);
+  }
+  kunciTerakhir = kunci;
+
+  aturEmosi(t.emosi);
+  document.getElementById("sapaan").textContent = "Emosi dalam suara terakhir";
+  document.getElementById("kata").textContent = t.emosi;
+  document.getElementById("angka").textContent = t.skor.toFixed(1);
+  document.getElementById("wajah").innerHTML = wajah(t.emosi, 250);
+
+  const rincian = document.getElementById("rincian");
+  rincian.replaceChildren();
+  [
+    ["Level suara", String(t.level_puncak)],
+    ["Durasi", t.durasi_detik + " detik"],
+    ["Diterima", t.waktu.slice(11, 19)]
+  ].forEach(function (par) {
+    const wrap = buat("div");
+    wrap.appendChild(buat("dt", "", par[0]));
+    wrap.appendChild(buat("dd", "", par[1]));
+    rincian.appendChild(wrap);
+  });
+
+  gambarSpektrum(
+    document.getElementById("spektrum"),
+    document.getElementById("legenda"),
+    t.probabilitas || {},
+    function (v) { return v.toFixed(1) + "%"; },
+    function (v) { return v.toFixed(0) + "%"; }
+  );
+
+  const riwayat = d.riwayat;
+  const kolom = document.getElementById("kolom");
+  kolom.replaceChildren();
+  riwayat.slice(-30).forEach(function (r, i, arr) {
+    const k = buat("div", "kol e-" + r.emosi + (i === arr.length - 1 ? " terbaru" : ""));
+    k.style.height = (14 + (r.skor / 100) * 90) + "px";
+    k.title = r.emosi + " " + r.skor.toFixed(1) + "% (" + r.waktu.slice(11, 19) + ")";
+    kolom.appendChild(k);
+  });
+
+  const daftar = document.getElementById("daftar");
+  daftar.replaceChildren();
+  riwayat.slice().reverse().slice(0, 8).forEach(function (r) {
+    const li = buat("li", "e-" + r.emosi);
+    li.appendChild(buat("span", "jam", r.waktu.slice(11, 19)));
+    const emo = buat("span", "emo");
+    emo.innerHTML = wajah(r.emosi, 26);
+    emo.appendChild(buat("span", "", r.emosi));
+    li.appendChild(emo);
+    li.appendChild(buat("span", "skor", r.skor.toFixed(1) + "%"));
+    li.appendChild(buat("span", "level", "level " + r.level_puncak));
+    daftar.appendChild(li);
+  });
+
+  const hitung = {};
+  riwayat.forEach(function (r) { hitung[r.emosi] = (hitung[r.emosi] || 0) + 1; });
+  document.getElementById("catatanSebaran").textContent =
+    "Dari " + riwayat.length + " rekaman terakhir yang tersimpan di server.";
+  gambarSpektrum(
+    document.getElementById("spektrumSebaran"),
+    document.getElementById("legendaSebaran"),
+    hitung,
+    function (v, p) { return v + " (" + p.toFixed(0) + "%)"; },
+    function (v) { return v + "x"; }
+  );
+}
+
+async function muat() {
+  const status = document.getElementById("status");
+  let jeda = 1500;
+  try {
+    const r = await fetch("/hasil", { cache: "no-store" });
+    const d = await r.json();
+    render(d);
+    if (sedangTahan || menungguHasil || (d.alat && d.alat.merekam)) jeda = 400;
+  } catch (e) {
+    status.className = "status";
+    document.getElementById("teksStatus").textContent = "Server tidak terjangkau, cek jaringan";
+  }
+  setTimeout(muat, jeda);
+}
+
+muat();
+</script>
+</body>
+</html>
