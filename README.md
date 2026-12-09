@@ -1,54 +1,54 @@
-# Sentio Performance Optimization
+# Optimalisasi Performa Sentio
 
-## Project Description
+## Deskripsi Proyek
 
-Sentio is an IoT-based voice emotion classification system using ESP32 and an I2S microphone. This repository documents the performance optimization process by comparing the application's baseline and optimized conditions.
+Sentio adalah sistem klasifikasi emosi berbasis suara menggunakan teknologi IoT, yang memanfaatkan mikrokontroler ESP32 dan mikrofon I2S. Repositori ini mendokumentasikan proses optimalisasi performa dengan membandingkan kondisi aplikasi sebelum dan sesudah optimalisasi.
 
-## Objectives
+## Tujuan
 
-- Measure initial application performance.
-- Identify performance bottlenecks.
-- Implement performance improvements.
-- Compare results before and after optimization.
-- Document performance testing results.
+- Mengukur performa awal aplikasi.
+- Mengidentifikasi hambatan (bottleneck) performa.
+- Menerapkan peningkatan performa.
+- Membandingkan hasil sebelum dan sesudah optimalisasi.
+- Mendokumentasikan hasil pengujian performa.
 
-## Branch Structure
+## Struktur Branch
 
-| Branch | Description |
+| Branch | Deskripsi |
 |---|---|
-| main | Main documentation |
-| baseline | Application before optimization |
-| optimized | Application after optimization |
+| main | Dokumentasi utama |
+| baseline | Aplikasi sebelum optimalisasi |
+| optimized | Aplikasi setelah optimalisasi |
 
-## Testing Tools
+## Alat Pengujian
 
-- Google Lighthouse: Website performance evaluation.
-- k6: Backend load testing.
-- GitHub: Version control and documentation.
+- Google Lighthouse: Evaluasi performa situs web.
+- k6: Pengujian beban (load testing) pada backend.
+- GitHub: Kontrol versi dan dokumentasi.
 
-## Performance Optimization
+## Optimalisasi Performa
 
-Optimization includes:
-- HTML, CSS, and JavaScript optimization.
-- Image compression.
-- API response optimization.
-- Backend processing improvements.
-- IoT data transmission improvements.
+Optimalisasi mencakup:
+- Optimalisasi HTML, CSS, dan JavaScript.
+- Kompresi gambar.
+- Optimalisasi respons API.
+- Peningkatan pemrosesan backend.
+- Peningkatan transmisi data IoT.
 
-## Test Results
+## Hasil Pengujian
 
 ### Lighthouse
-- Baseline: See `baseline/lighthouse/`
-- Optimized: See `optimized/lighthouse/`
+- Baseline: Lihat `baseline/lighthouse/`
+- Optimized: Lihat `optimized/lighthouse/`
 
 ### k6
-- Baseline: See `baseline/k6/`
-- Optimized: See `optimized/k6/`
+- Baseline: Lihat `baseline/k6/`
+- Optimized: Lihat `optimized/k6/`
 
-## Screenshots
+## Tangkapan Layar
 
-Before and after optimization screenshots are available in the respective folders.
+Tangkapan layar kondisi sebelum dan sesudah optimalisasi tersedia di masing-masing folder terkait.
 
-## Conclusion
+## Kesimpulan
 
-This repository provides documentation and measurable comparisons of Sentio's performance before and after optimization. Actual test results are recorded after running Lighthouse and k6 under consistent conditions.
+Repositori ini menyediakan dokumentasi serta perbandingan terukur mengenai performa Sentio sebelum dan sesudah optimalisasi. Hasil pengujian aktual dicatat setelah menjalankan Lighthouse dan k6 dalam kondisi yang konsisten.
